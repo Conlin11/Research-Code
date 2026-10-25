@@ -45,7 +45,7 @@ class SimpleCNN(nn.Module):
 model=SimpleCNN()   #按照上面的“图纸”（SimpleCNN)，造一台真的模型机器出来
 criterion=nn.CrossEntropyLoss()  #用交叉熵损失算差异
 #使用Adam优化器，把模型里所有需要修改的权重（参数）全部交给Adam，学习率Ir=0.001，每次修改步长0.001
-optimizer=optim.Adam(model.parameters(),lr=0.001)
+optimizer=optim.Adam(model.parameters(),lr=0.01)
 #训练闭环
 print("---开始训练CIFAR-10 ---")
 for epoch in range(2):    #训练2轮
