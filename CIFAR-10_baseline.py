@@ -7,6 +7,8 @@ import torch.optim as optim
 #torchvision是专门处理计算机视觉（图片、视频）的工具箱，里面自带了CIFAR-10数据集，而transforms是用来对图片做预处理的（比如变成张量）。
 import torchvision
 import torchvision.transforms as transforms
+#导入画图工具matplotlib
+import matplotlib.pyplot as plt
 #数据准备
 #Compose:意思是把下面两件事组合起来，按顺序执行。
 #To Tensor（）：把电脑里的普通图片（PIL格式，像素是0-255之间的整数），装换成PyTorch的张量，并把像素值压缩到0-1之间。
@@ -45,7 +47,8 @@ class SimpleCNN(nn.Module):
 model=SimpleCNN()   #按照上面的“图纸”（SimpleCNN)，造一台真的模型机器出来
 criterion=nn.CrossEntropyLoss()  #用交叉熵损失算差异
 #使用Adam优化器，把模型里所有需要修改的权重（参数）全部交给Adam，学习率Ir=0.001，每次修改步长0.001
-optimizer=optim.Adam(model.parameters(),lr=0.01)
+optimizer=optim.Adam(model.parameters(),lr=0.001)
+loss_history=[]  #准备一个空列表，用来收集每次的loss
 #训练闭环
 print("---开始训练CIFAR-10 ---")
 for epoch in range(2):    #训练2轮
@@ -56,6 +59,7 @@ for i, (images,labels) in enumerate(trainloader):
     optimizer.zero_grad()   #清空上一轮的梯度
     outputs=model(images)   #前向传播：算预测结果。把图片送进刚才定义的网络，得到outputs（形状是【64，10】）
     loss=criterion(outputs,labels)  #算loss，拿outputs与labels对比
+    loss_history.append(loss.item())  #把当前的loss值存进列表
     loss.backward()  #反向传播：追究责任，算梯度，并挂在每个参数身上
     optimizer.step()   #优化器更新：根据责任改参数，对全网络参数进行微调
     #打印日志，看loss是否在下降
@@ -73,3 +77,10 @@ with torch.no_grad():  #测试时，只需要前向传播，不需要任何计�
         total+=labels.size(0)
         correct+=(predicted==labels).sum().item() #累加总数和预测正确的数量
 print(f"测试集的准确率：{100*correct/total:.2f}%")
+#画出折线图
+plt.plot(loss_history)
+plt.title("CIFAR-10 Training Loss")
+plt.xlabel("Iterations (Batches)")
+plt.ylabel("Loss")
+plt.savefig("loss_curve.png")  #把图保存成图片
+plt.show()  #在屏幕上展示出来
