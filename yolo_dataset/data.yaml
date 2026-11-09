@@ -1,0 +1,6 @@
+path: E:/DL_Learning/yolo_dataset
+train: train/images
+val: val/images
+
+nc: 4
+names: ['helmet', 'motorcycle', 'plate', 'no_helmet']
